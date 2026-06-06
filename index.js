@@ -212,7 +212,7 @@ module.exports = (opt = {}) => {
         // login process
         if (!(await bcrypt.compare(p, x.h))) return false;
         if (options.otp) {
-          if (!otpInstance.verifySync({ "token": otp, "secret": x.o, "epochTolerance": [30, 0])) return false;
+          if (!otpInstance.verifySync({ "token": otp, "secret": x.o, "epochTolerance": [30, 0] })) return false;
         }
         if (options.verify) { x.t = ""; }
         if (options.reset) { x.r = 0; }
