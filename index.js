@@ -3,10 +3,10 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const { BadTable } = require("badb");
 const { optparser } = require("gxlg-utils");
-const { authenticator } = require("otplib");
+const { OTP } = require("otplib");
 const qrcode = require("qrcode");
 
-authenticator.options = { "window": 1 };
+const otpInstance = new OTP();
 
 const parser = optparser([
   { "name": "cookie",      "types": ["token"]                         },
@@ -212,7 +212,7 @@ module.exports = (opt = {}) => {
         // login process
         if (!(await bcrypt.compare(p, x.h))) return false;
         if (options.otp) {
-          if (!authenticator.check(otp, x.o)) return false;
+          if (!otpInstance.verifySync({ "token": otp, "secret": x.o, "epochTolerance": [30, 0])) return false;
         }
         if (options.verify) { x.t = ""; }
         if (options.reset) { x.r = 0; }
@@ -274,10 +274,10 @@ module.exports = (opt = {}) => {
           opt.verify = v;
         }
         if (options.otp) {
-          const s = authenticator.generateSecret(16);
+          const s = otpInstance.generateSecret(16);
           x.o = s;
           opt.secret = s;
-          const uri = authenticator.keyuri(ru, options.otp, s);
+          const uri = otpInstance.generateUri({ "label": ru, "issuer": options.otp, "secret": s });
           opt.qrcode = await qrcode.toDataURL(uri);
         }
         if (options.reset) { x.r = 0; }
@@ -357,7 +357,7 @@ module.exports = (opt = {}) => {
       return await db[u](async (x, c) => {
         if (!(await bcrypt.compare(p, x.h))) return false;
         if (options.otp) {
-          if (!authenticator.check(otp, x.o)) return false;
+          if (!otpInstance.verifySync({ "token": otp, "secret": x.o, "epochTolerance": [30, 0] })) return false;
         }
         x.h = n;
         return true;
@@ -377,11 +377,11 @@ module.exports = (opt = {}) => {
 
         // generate new secret
         const opt = { };
-        const s = authenticator.generateSecret(16);
+        const s = otpInstance.generateSecret(16);
         opt.old = x.o;
         x.o = s;
         opt.secret = s;
-        const uri = authenticator.keyuri(ru, options.otp, s);
+        const uri = otpInstance.generateURI({ "label": ru, "issuer": options.otp, "secret": s });
         opt.qrcode = await qrcode.toDataURL(uri);
         return opt;
       });
