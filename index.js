@@ -277,7 +277,7 @@ module.exports = (opt = {}) => {
           const s = otpInstance.generateSecret(16);
           x.o = s;
           opt.secret = s;
-          const uri = otpInstance.generateUri({ "label": ru, "issuer": options.otp, "secret": s });
+          const uri = otpInstance.generateURI({ "label": ru, "issuer": options.otp, "secret": s });
           opt.qrcode = await qrcode.toDataURL(uri);
         }
         if (options.reset) { x.r = 0; }
