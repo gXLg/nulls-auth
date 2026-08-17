@@ -82,9 +82,7 @@ module.exports = (opt = {}) => {
     res.cookie(options.cookie, token, opt);
   }
 
-  async function createJWT(req, res) {
-    const username = req.body[options.username];
-
+  async function createJWT(req, res, username) {
     // if the login happens with an invalid fingerprint,
     // but valid auth, then just update fingerprint
     if (await verifyJWT(req, res, username)) return;
@@ -189,7 +187,8 @@ module.exports = (opt = {}) => {
     req.hashed = user => hmac(user);
 
     req.login = async () => {
-      const u = hmac(req.body[options.username]);
+      const ru = req.body[options.username];
+      const u = hmac(ru);
       const p = req.body.password;
       const v = req.body.verify;
       const otp = req.body.otp;
@@ -220,7 +219,7 @@ module.exports = (opt = {}) => {
         return true;
       });
       if (!success) return false;
-      await createJWT(req, res);
+      await createJWT(req, res, ru);
       return true;
     };
 
@@ -389,6 +388,14 @@ module.exports = (opt = {}) => {
 
     // warning: following endpoints should be called
     // only by admin or by internal error handling
+
+    req.adminLogin = async () => {
+      const ru = req.body[options.username];
+      const u = hmac(ru);
+      if (await db[u](async (x, c) => !c.exists())) return false;
+      await createJWT(req, res, ru);
+      return true;
+    };
 
     req.deleteUser = async () => {
       const u = hmac(req.body[options.username]);
