@@ -211,7 +211,8 @@ module.exports = (opt = {}) => {
         // login process
         if (!(await bcrypt.compare(p, x.h))) return false;
         if (options.otp) {
-          if (!otpInstance.verifySync({ "token": otp, "secret": x.o, "epochTolerance": [30, 0] })) return false;
+          const verif = await otpInstance.verify({ "token": otp, "secret": x.o, "epochTolerance": [30, 0] });
+          if (!verif.valid) return false;
         }
         if (options.verify) { x.t = ""; }
         if (options.reset) { x.r = 0; }
@@ -356,7 +357,8 @@ module.exports = (opt = {}) => {
       return await db[u](async (x, c) => {
         if (!(await bcrypt.compare(p, x.h))) return false;
         if (options.otp) {
-          if (!otpInstance.verifySync({ "token": otp, "secret": x.o, "epochTolerance": [30, 0] })) return false;
+          const verif = await otpInstance.verify({ "token": otp, "secret": x.o, "epochTolerance": [30, 0] });
+          if (!verif.valid) return false;
         }
         x.h = n;
         return true;
