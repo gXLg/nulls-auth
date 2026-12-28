@@ -24,10 +24,10 @@
   "homepage": "https://github.com/gXLg/nulls-auth#readme",
   "dependencies": {
     "badb": "1.5.0",
-    "bcryptjs": "2.4.3",
+    "bcryptjs": "3.0.3",
     "gxlg-utils": "1.4.0",
     "jsonwebtoken": "9.0.3",
-    "otplib": "13.4.1",
+    "otplib": "13.6.0",
     "qrcode": "1.5.4"
   }
 }
